@@ -1,0 +1,12 @@
+[
+  {
+    "username": "ExampleUser",
+    "password": "MyPassword",
+    "hasDonations": false
+  },
+  {
+    "username": "QWERTYTEST",
+    "password": "password123",
+    "hasDonations": true
+  }
+]

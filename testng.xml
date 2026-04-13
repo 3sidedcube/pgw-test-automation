@@ -1,0 +1,50 @@
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<suite name="Web Suite" parallel="false" thread-count="1">
+
+    <!-- Suite-level parameters are read by both @BeforeSuite (StateDiscoverySetup)
+         and @BeforeMethod (BaseTest), so they must be declared here. -->
+    <parameter name="browser"        value="chrome"/>
+    <parameter name="env"            value="test"/>
+    <parameter name="viewportWidth"  value="1080"/>
+    <parameter name="viewportHeight" value="1080"/>
+
+    <test name="Web Tests">
+
+        <!-- Optional: group filter -->
+        <groups>
+            <run>
+<!--                <include name="smoke"/>-->
+<!--                <exclude name="wip"/>-->
+            </run>
+        </groups>
+
+        <classes>
+            <!-- ── Discovery (must be first — @BeforeSuite populates registry) ── -->
+            <class name="com.cube.qa.framework.discovery.StateDiscoverySetup"/>
+
+            <!-- ── Core / navigation ──────────────────────────────────────────── -->
+            <class name="tests.CookieBannerTest"/>
+            <class name="tests.CookieSettingsTest"/>
+            <class name="tests.WelcomeTest"/>
+            <class name="tests.WelcomeFooterTest"/>
+            <class name="tests.HeaderTest"/>
+            <class name="tests.HeaderTest"/>
+            <class name="tests.ActionPlanTest"/>
+            <class name="tests.NotFoundTest"/>
+            <class name="tests.TermsAndConditionsTest"/>
+            <class name="tests.ContactUsTest"/>
+            <class name="tests.AboutTest"/>
+            <class name="tests.FeedbackTest"/>
+
+            <!-- ── Community Hub ──────────────────────────────────────────────── -->
+            <class name="tests.CommunityHubTest"/>
+
+            <!-- ── State-dependent tests (use CommunityStateRegistry) ────────── -->
+            <class name="tests.StatesTest"/>
+            <class name="tests.ActionsTest"/>
+            <class name="tests.AlertStatesTest"/>
+            <class name="tests.EaAlertsTest"/>
+            <class name="tests.MetOfficeAlertsTest"/>
+        </classes>
+    </test>
+</suite>

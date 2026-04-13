@@ -1,0 +1,35 @@
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<suite name="Android Suite" parallel="false" thread-count="1">
+
+    <test name="Android Tests">
+        <parameter name="platform" value="android"/>
+
+        <!-- TODO QA: Add path to app file and the build number when testing locally. Add in the "resources" directory-->
+        <parameter name="build" value="src/test/resources/apps/android/android_staging_2038.apk"/>
+        <parameter name="buildNumber" value="2003"/>
+
+        <!-- TODO QA: To get the Android device udid, run the following in the terminal: adb devices -->
+        <parameter name="deviceName" value="Pixel 7"/>
+        <parameter name="udid" value="33071FDH2007QH"/>
+        <parameter name="fullReset" value="true"/> <!-- Update fullReset to "true" if you want run each test from a fresh install -->
+
+        <!-- Add correct environment for env specific tests and test data to be selected -->
+        <parameter name="env" value="staging"/>
+        <parameter name="isSimulator" value="false"/>
+
+
+
+        <!-- Set up the test types to run here -->
+        <groups>
+            <run> <!-- Sets which type tests will run, e.g. "onboarding", "regression" etc. -->
+                <include name="smoke"/>
+                <exclude name="wip"/>
+            </run>
+        </groups>
+
+        <!-- Add test classes in here -->
+        <classes>
+            <class name="tests.OpenBrowserTest"/>
+        </classes>
+    </test>
+</suite>
