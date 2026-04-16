@@ -64,7 +64,7 @@ public class CookieSettingsTest extends BaseTest {
         log("✅ TC14865: Returned to Cookie Settings from cookie policy page");
     }
 
-    @Test(description = "TC14866 - Verify users can navigate back to the previous page", groups = {"regression"})
+    @Test(description = "TC14866 - Verify users can navigate back to the previous page", groups = {"regression", "flaky"})
     public void TC14866() {
         driver.get(config.getBaseUrl() + "/cookie-settings");
         cookieSettings.waitForPageLoad();
@@ -95,7 +95,7 @@ public class CookieSettingsTest extends BaseTest {
         log("✅ TC14867: Settings were not saved without clicking Save Changes");
     }
 
-    @Test(description = "TC14868 - Verify changes are saved when users select Save Changes", groups = {"regression"})
+    @Test(description = "TC14868 - Verify changes are saved when users select Save Changes", groups = {"regression", "flaky"})
     public void TC14868() {
         driver.get(config.getBaseUrl() + "/cookie-settings");
         cookieSettings.waitForPageLoad();

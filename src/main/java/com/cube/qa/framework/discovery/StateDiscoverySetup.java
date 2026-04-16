@@ -9,6 +9,8 @@ import org.testng.annotations.Optional;
 import org.testng.annotations.Parameters;
 
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 /**
  * TestNG {@code @BeforeSuite} hook that runs community state discovery
@@ -25,30 +27,57 @@ import java.util.List;
  */
 public class StateDiscoverySetup {
 
-    @Parameters({"browser", "env", "viewportWidth", "viewportHeight"})
+    @Parameters({"browser", "env", "viewportWidth", "viewportHeight", "headless"})
     @BeforeSuite(alwaysRun = true)
     public void discoverCommunityStates(
             @Optional("chrome") String browser,
             @Optional("test")   String env,
             @Optional("1920")   String viewportWidth,
-            @Optional("1080")   String viewportHeight) {
+            @Optional("1080")   String viewportHeight,
+            @Optional("false")  String headless) {
 
         System.out.println("[DISCOVERY] ▶ Starting community state discovery  (env=" + env
-                + ", browser=" + browser + ")...");
+                + ", browser=" + browser + ", headless=" + headless + ")...");
 
-        TestConfig config = ConfigLoader.load(browser, env, viewportWidth, viewportHeight);
+        TestConfig config = ConfigLoader.load(browser, env, viewportWidth, viewportHeight, headless);
         WebDriver driver  = WebDriverManagerFactory.createDriver(
-                config.getBrowser(), config.getViewportWidth(), config.getViewportHeight());
+                config.getBrowser(), config.getViewportWidth(), config.getViewportHeight(), config.isHeadless());
 
+        List<CommunityState> states;
         try {
             StateDiscoveryService service = new StateDiscoveryService(driver);
-            List<CommunityState> states   = service.discoverAll(config.getBaseUrl());
-            CommunityStateRegistry.register(states);
+            states = service.discoverAll(config.getBaseUrl());
         } finally {
             driver.quit();
         }
 
-        System.out.println("[DISCOVERY] ✔ Discovery complete — "
-                + CommunityStateRegistry.all().size() + " community states registered.");
+        System.out.println("[DISCOVERY] ✔ Browser discovery complete — "
+                + states.size() + " community states discovered.");
+
+        // ── API-based MET Office alerts discovery (no browser needed) ─────────
+        System.out.println("[MET-ALERTS] ▶ Fetching MET Office alerts from API ("
+                + config.getApiBaseUrl() + ")...");
+        MetAlertsDiscoveryService metService = new MetAlertsDiscoveryService(config.getApiBaseUrl());
+        Map<Integer, List<MetAlertType>> metAlertsMap = metService.discoverAll();
+
+        // Merge API-sourced MET alerts into the browser-discovered states
+        List<CommunityState> mergedStates = states.stream()
+                .map(s -> s.withMetAlerts(
+                        metAlertsMap.getOrDefault(s.getCommunityId(), List.of())))
+                .collect(Collectors.toList());
+
+        CommunityStateRegistry.register(mergedStates);
+        System.out.println("[MET-ALERTS] ✔ MET alerts merged — registry updated.");
+
+        // ── API-based predictions discovery (no browser needed) ───────────────
+        System.out.println("[PREDICTIONS] ▶ Fetching predictions from API ("
+                + config.getApiBaseUrl() + ")...");
+        PredictionsDiscoveryService predictionsService =
+                new PredictionsDiscoveryService(config.getApiBaseUrl());
+        List<CommunityPrediction> predictions =
+                predictionsService.discoverAll();
+        PredictionsRegistry.register(predictions);
+        System.out.println("[PREDICTIONS] ✔ Predictions discovery complete — "
+                + PredictionsRegistry.all().size() + " records registered.");
     }
 }

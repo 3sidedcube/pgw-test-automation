@@ -2,7 +2,11 @@ package com.cube.qa.framework.pages;
 
 import com.cube.qa.framework.utils.BasePage;
 import org.openqa.selenium.By;
+import org.openqa.selenium.TimeoutException;
 import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.support.ui.WebDriverWait;
+
+import java.time.Duration;
 
 public class CookieBannerPage extends BasePage {
 
@@ -17,8 +21,11 @@ public class CookieBannerPage extends BasePage {
     private final By customiseLink     = By.xpath("//a[normalize-space()='Customise Cookies']");
 
     // Post-choice state (shared between accepted and rejected)
-    private final By acceptedMessage   = By.xpath("//p[contains(.,'You have accepted additional cookies')]");
-    private final By rejectedMessage   = By.xpath("//p[contains(.,'You have rejected additional cookies')]");
+    // Note: the platform renders a non-breaking space (\u00A0) between "accepted/rejected" and
+    // "additional", so a single contains() crossing that boundary never matches. Split into two
+    // contains() clauses that each stay on one side of the \u00A0.
+    private final By acceptedMessage   = By.xpath("//p[contains(.,'You have accepted') and contains(.,'additional cookies')]");
+    private final By rejectedMessage   = By.xpath("//p[contains(.,'You have rejected') and contains(.,'additional cookies')]");
     private final By cookieSettingsLink = By.xpath("//div[contains(@class,'z-[200]')]//a[@href='/cookie-settings']");
     private final By closeButton       = By.xpath("//button[normalize-space()='Close this message']");
 
@@ -30,8 +37,18 @@ public class CookieBannerPage extends BasePage {
         waitForVisibility(banner);
     }
 
+    /**
+     * Returns true only if the cookie banner is visible within 3 seconds.
+     * Uses a short timeout so BeforeMethod doesn't stall for 30 s on every test
+     * after the banner has already been dismissed for the session.
+     */
     public boolean isBannerDisplayed() {
-        return isVisible(banner);
+        try {
+            return new WebDriverWait(driver, Duration.ofSeconds(3))
+                    .until(d -> d.findElements(banner).stream().anyMatch(el -> el.isDisplayed()));
+        } catch (TimeoutException e) {
+            return false;
+        }
     }
 
     public boolean isBannerDismissed() {

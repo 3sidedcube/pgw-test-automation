@@ -86,7 +86,7 @@ public class MetOfficeAlertsTest extends BaseTest {
         log("✅ TC30509: Met Office empty state displayed — community " + state.getCommunityId());
     }
 
-    @Test(description = "TC30510 - Validate Alert Card - Display and Expand Behaviour", groups = {"regression"})
+    @Test(description = "TC30510 - Validate Alert Card - Display and Expand Behaviour", groups = {"regression", "flaky"})
     public void TC30510() {
         CommunityState state = CommunityStateRegistry.requireMetAlerts();
         CommunityHubPage hub  = navigateTo(state);
@@ -109,7 +109,7 @@ public class MetOfficeAlertsTest extends BaseTest {
         log("✅ TC30510: MET alert card expanded successfully — community " + state.getCommunityId());
     }
 
-    @Test(description = "TC14926 - Validate MET Office Alerts default display", groups = {"regression"})
+    @Test(description = "TC14926 - Validate MET Office Alerts default display", groups = {"regression", "flaky"})
     public void TC14926() {
         CommunityState state = CommunityStateRegistry.requireMetAlerts();
         CommunityHubPage hub  = navigateTo(state);
@@ -133,7 +133,7 @@ public class MetOfficeAlertsTest extends BaseTest {
         log("✅ TC14926: MET default display verified — community " + state.getCommunityId());
     }
 
-    @Test(description = "TC14927 - Verify users can Go to MET Office Alerts", groups = {"regression"})
+    @Test(description = "TC14927 - Verify users can Go to MET Office Alerts", groups = {"regression", "flaky"})
     public void TC14927() {
         CommunityState state = CommunityStateRegistry.requireMetAlerts();
         CommunityHubPage hub  = navigateTo(state);
