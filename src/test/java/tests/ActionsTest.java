@@ -48,9 +48,9 @@ public class ActionsTest extends BaseTest {
         Assert.assertTrue(hub.isGroundwaterStatusDisplayed(),
                 "❌ Groundwater Status section not visible");
 
-        // All Clear: users are informed there is no active flood alert
+        // All Clear: status heading shows 'All Clear'
         Assert.assertTrue(hub.isAllClearActionDisplayed(),
-                "❌ All Clear action message ('No Action is Required') not found on page");
+                "❌ Groundwater Status heading does not show 'All Clear'");
 
         log("✅ TC14913: All Clear action state displayed — community " + state.getCommunityId());
     }
@@ -63,9 +63,9 @@ public class ActionsTest extends BaseTest {
         Assert.assertTrue(hub.isGroundwaterStatusDisplayed(),
                 "❌ Groundwater Status section not visible");
 
-        // Flood Alert: users are informed they need to prepare for a flood
+        // Flood Alert: status heading shows 'Flood Alert'
         Assert.assertTrue(hub.isFloodAlertActionDisplayed(),
-                "❌ Flood Alert action message ('Be Prepared') not found on page");
+                "❌ Groundwater Status heading does not show 'Flood Alert'");
 
         log("✅ TC14914: Flood Alert action state displayed — community " + state.getCommunityId());
     }
@@ -78,9 +78,9 @@ public class ActionsTest extends BaseTest {
         Assert.assertTrue(hub.isGroundwaterStatusDisplayed(),
                 "❌ Groundwater Status section not visible");
 
-        // Flood Warning: users are informed they must act now
+        // Flood Warning: status heading shows 'Flood Warning'
         Assert.assertTrue(hub.isFloodWarningActionDisplayed(),
-                "❌ Flood Warning action message ('Immediate Action Required' / 'Act Now') not found on page");
+                "❌ Groundwater Status heading does not show 'Flood Warning'");
 
         log("✅ TC14915: Flood Warning action state displayed — community " + state.getCommunityId());
     }

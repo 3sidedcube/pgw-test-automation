@@ -83,6 +83,15 @@ public class BasePage {
         }
     }
 
+    protected boolean waitForUrlToNotContain(String fragment) {
+        try {
+            return new WebDriverWait(driver, defaultTimeout)
+                    .until(d -> !d.getCurrentUrl().contains(fragment));
+        } catch (TimeoutException e) {
+            return false;
+        }
+    }
+
     protected boolean waitForInvisibility(By locator) {
         try {
             return new WebDriverWait(driver, Duration.ofSeconds(10))

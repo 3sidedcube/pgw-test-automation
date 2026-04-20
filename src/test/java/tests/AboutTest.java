@@ -57,6 +57,7 @@ public class AboutTest extends BaseTest {
     @Test(description = "TC15029 - Verify users can navigate back from about page", groups = {"regression"})
     public void TC15029() {
         aboutPage.clickBack();
+        aboutPage.waitForNavigationAwayFromAbout();
 
         Assert.assertFalse(driver.getCurrentUrl().contains("/about-us"),
                 "❌ Still on About page after clicking Back. URL: " + driver.getCurrentUrl());

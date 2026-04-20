@@ -57,4 +57,8 @@ public class AboutPage extends BasePage {
     public boolean waitForContactUsUrl() {
         return waitForUrlToContain("/contact-us");
     }
+
+    public boolean waitForNavigationAwayFromAbout() {
+        return waitForUrlToNotContain("/about-us");
+    }
 }

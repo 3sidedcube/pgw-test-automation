@@ -96,21 +96,7 @@ public class StatesTest extends BaseTest {
         log("✅ TC30498: Flood Warning status displayed in red — community " + state.getCommunityId());
     }
 
-    // ── Info icon modal ───────────────────────────────────────────────────────
-
-    @Test(description = "TC30503 - Verify Modal Display - Info Icon Selection", groups = {"regression"})
-    public void TC30503() {
-        // Use the first available community — any status works for this UI test
-        CommunityState state = CommunityStateRegistry.requireStatus(GroundwaterStatus.ALL_CLEAR);
-        CommunityHubPage hub  = navigateTo(state);
-
-        hub.clickStatusInfoIcon();
-
-        Assert.assertTrue(hub.isStatusInfoModalDisplayed(),
-                "❌ Modal did not appear after clicking the info icon on the Groundwater Status component");
-
-        log("✅ TC30503: Info icon modal opened — community " + state.getCommunityId());
-    }
+    // TC30503 removed — the 'What does this mean?' info icon has been removed from the platform.
 
     // ── Trend display ─────────────────────────────────────────────────────────
 

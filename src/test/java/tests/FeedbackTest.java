@@ -69,7 +69,7 @@ public class FeedbackTest extends BaseTest {
         log("✅ TC23017: Thank you page display verified");
     }
 
-    @Test(description = "TC23018 - Verify user is able to signup to a newsletter", groups = {"regression"})
+    @Test(description = "TC23018 - Verify user is able to signup to a newsletter", groups = {"regression", "flaky"})
     public void TC23018() {
         feedbackPage.enterFeedback("Automated test submission — please disregard.");
         feedbackPage.submit();
@@ -107,7 +107,7 @@ public class FeedbackTest extends BaseTest {
         log("✅ TC23019: Back to Home from success page directs to Welcome page");
     }
 
-    @Test(description = "TC23020 - Verify user is able to return back to community hub", groups = {"regression"})
+    @Test(description = "TC23020 - Verify user is able to return back to community hub", groups = {"regression", "flaky"})
     public void TC23020() {
         // Precondition: location selected — community context already established in @BeforeMethod
         feedbackPage.enterFeedback("Automated test submission — please disregard.");

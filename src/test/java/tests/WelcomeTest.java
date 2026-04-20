@@ -1,5 +1,6 @@
 package tests;
 
+import com.cube.qa.framework.pages.CommunityHubPage;
 import com.cube.qa.framework.pages.CookieBannerPage;
 import com.cube.qa.framework.pages.WelcomePage;
 import com.cube.qa.framework.utils.BaseTest;
@@ -115,6 +116,9 @@ public class WelcomeTest extends BaseTest {
         welcome.selectLocation(selectedLocation);
         welcome.clickContinue();
         welcome.waitForCommunityHubUrl();
+        // Wait for the community hub to fully render before asserting the header —
+        // Firefox renders the panel heading slower than Chrome after routing.
+        new CommunityHubPage(driver).waitForPageLoad();
 
         Assert.assertTrue(driver.getCurrentUrl().contains("/community-hub"),
                 "❌ Not navigated to Community Hub. URL: " + driver.getCurrentUrl());

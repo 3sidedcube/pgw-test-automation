@@ -14,26 +14,39 @@ public class BaseTest {
     protected WebDriver driver;
     protected TestConfig config;
 
-    @Parameters({"browser", "env", "viewportWidth", "viewportHeight"})
+    /**
+     * When {@code true} (the default) a fresh browser is created before every test
+     * method and quit afterwards — full per-test isolation.
+     *
+     * Subclasses that manage their own browser lifecycle (e.g. via {@code @BeforeClass}
+     * / {@code @AfterClass}) should set this to {@code false} so that BaseTest's
+     * {@code @BeforeMethod} / {@code @AfterMethod} leave the driver alone.
+     */
+    protected boolean browserPerMethod = true;
+
+    @Parameters({"browser", "env", "viewportWidth", "viewportHeight", "headless"})
     @BeforeMethod(alwaysRun = true)
     public void setUp(ITestContext ctx,
-                      @Optional("chrome") String browserFromXml,
+                      @Optional("chrome")  String browserFromXml,
                       @Optional("staging") String envFromXml,
-                      @Optional("1920") String widthFromXml,
-                      @Optional("1080") String heightFromXml,
+                      @Optional("1920")    String widthFromXml,
+                      @Optional("1080")    String heightFromXml,
+                      @Optional("false")   String headlessFromXml,
                       Method method) {
 
-        config = ConfigLoader.load(browserFromXml, envFromXml, widthFromXml, heightFromXml);
-        driver = WebDriverManagerFactory.createDriver(config.getBrowser(), config.getViewportWidth(), config.getViewportHeight());
-
-        ctx.setAttribute("driver", driver);
+        if (browserPerMethod) {
+            config = ConfigLoader.load(browserFromXml, envFromXml, widthFromXml, heightFromXml, headlessFromXml);
+            driver = WebDriverManagerFactory.createDriver(
+                    config.getBrowser(), config.getViewportWidth(), config.getViewportHeight(), config.isHeadless());
+            ctx.setAttribute("driver", driver);
+        }
 
         log("▶ STARTING TEST: " + method.getName());
     }
 
     @AfterMethod(alwaysRun = true)
     public void tearDown() {
-        if (driver != null) {
+        if (browserPerMethod && driver != null) {
             driver.quit();
         }
     }

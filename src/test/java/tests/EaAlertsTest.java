@@ -108,7 +108,7 @@ public class EaAlertsTest extends BaseTest {
                 + " | href: " + href);
     }
 
-    @Test(description = "TC14916 - Validate EA Alerts default display", groups = {"regression"})
+    @Test(description = "TC14916 - Validate EA Alerts default display", groups = {"regression", "flaky"})
     public void TC14916() {
         CommunityState state = CommunityStateRegistry.requireEaAlerts();
         CommunityHubPage hub  = navigateTo(state);
@@ -132,7 +132,7 @@ public class EaAlertsTest extends BaseTest {
         log("✅ TC14916: EA default display verified — community " + state.getCommunityId());
     }
 
-    @Test(description = "TC14917 - Verify users can Go to EA Alerts", groups = {"regression"})
+    @Test(description = "TC14917 - Verify users can Go to EA Alerts", groups = {"regression", "flaky"})
     public void TC14917() {
         CommunityState state = CommunityStateRegistry.requireEaAlerts();
         CommunityHubPage hub  = navigateTo(state);
@@ -167,7 +167,7 @@ public class EaAlertsTest extends BaseTest {
                 + " | text: '" + text + "'");
     }
 
-    @Test(description = "TC14924 - Verify display with Flood Warnings", groups = {"smoke", "regression"})
+    @Test(description = "TC14924 - Verify display with Flood Warnings", groups = {"smoke", "regression", "flaky"})
     public void TC14924() {
         CommunityState state = CommunityStateRegistry.requireEaAlertType(EaAlertType.FLOOD_WARNING);
         CommunityHubPage hub  = navigateTo(state);

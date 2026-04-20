@@ -40,6 +40,13 @@ public class CommunityState {
     public List<EaAlertType> getEaAlerts()   { return new ArrayList<>(eaAlerts); }
     public List<MetAlertType> getMetAlerts() { return new ArrayList<>(metAlerts); }
 
+    // ── Factory helpers ───────────────────────────────────────────────────────
+
+    /** Returns a new {@code CommunityState} with the MET alerts replaced. */
+    public CommunityState withMetAlerts(List<MetAlertType> newMetAlerts) {
+        return new CommunityState(communityId, status, trend, eaAlerts, newMetAlerts);
+    }
+
     // ── Convenience helpers ───────────────────────────────────────────────────
 
     public boolean hasEaAlerts()                          { return !eaAlerts.isEmpty(); }

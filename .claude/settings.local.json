@@ -3,7 +3,30 @@
     "allow": [
       "Bash(xargs cat:*)",
       "Bash(mvn compile:*)",
-      "Bash(mvn test:*)"
+      "Bash(mvn test:*)",
+      "Bash(curl -s \"https://test.project-groundwater-api.com/api/v1/communities/1/predictions\")",
+      "Bash(curl -s https://test.project-groundwater-api.com/api/v1/communities/__TRACKED_VAR__/predictions)",
+      "Bash(curl -s \"https://test.project-groundwater-api.com/api/v1/communities/2/predictions\")",
+      "Bash(python3 -c ':*)",
+      "Bash(pkill -f \"mvn test\")",
+      "Bash(pkill -f \"surefire\")",
+      "Bash(pkill -f \"chromedriver\")",
+      "Bash(pkill -f \"Google Chrome for Testing\")",
+      "Bash(curl -s \"https://test-app.projectgroundwater.co.uk/community/1/community-hub\")",
+      "WebFetch(domain:test.project-groundwater-api.com)",
+      "Read(//private/tmp/claude-501/**)",
+      "Bash(grep -v \"^\\\\[ERROR\\\\]$\")",
+      "Bash(echo \"PID: $!\")",
+      "Bash(ls -t \"/Users/tylerferrington/Documents/Test Automation/pgw-test-automation/target/surefire-reports/\"*.txt)",
+      "WebFetch(domain:docs.google.com)",
+      "mcp__be375a5f-c544-46cf-b69f-9052505537db__read_file_content",
+      "mcp__52c7722b-9c72-4185-b0b6-90af7cae222b__listProjects",
+      "mcp__52c7722b-9c72-4185-b0b6-90af7cae222b__listTestCases",
+      "mcp__52c7722b-9c72-4185-b0b6-90af7cae222b__listTestCaseFolders",
+      "mcp__52c7722b-9c72-4185-b0b6-90af7cae222b__createTestRun",
+      "mcp__52c7722b-9c72-4185-b0b6-90af7cae222b__setTestResult",
+      "Bash(kill -9 15688 15707 15708)",
+      "Bash(kill -9 19811 19810 19774 19772)"
     ]
   }
 }

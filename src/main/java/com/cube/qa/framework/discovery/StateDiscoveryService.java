@@ -18,7 +18,10 @@ import java.util.List;
 
 /**
  * Visits communities 1–7 in the browser and extracts the live
- * groundwater status, trend, and active EA/MET alert types from the DOM.
+ * groundwater status, trend, and active EA alert types from the DOM.
+ *
+ * MET Office alert data is populated separately from the REST API by
+ * {@link MetAlertsDiscoveryService} in {@link StateDiscoverySetup}.
  *
  * Results are written to {@code target/community-states.json} and registered
  * in {@link CommunityStateRegistry} for use by state-dependent test classes.
@@ -29,16 +32,12 @@ public class StateDiscoveryService extends BasePage {
 
     // Discovery locators (short-circuit — use direct findElements, not BasePage wait helpers)
     private static final By STATUS_H3       = By.xpath("//h3[contains(normalize-space(),'Groundwater Status:')]");
-    private static final By DATA_SOURCES_BTN = By.xpath("//button[normalize-space()='Our Data Sources']");
+    private static final By FORECAST_TABS   = By.xpath("//*[@role='radiogroup']");
     private static final By TREND_LABEL_P   = By.xpath("//p[normalize-space()='Trend:']");
 
-    // EA section detection
-    private static final By EA_HEADING      = By.xpath("//h2[contains(normalize-space(),'Environment Agency')]");
+    // EA section detection — the section heading is an h3, not h2
+    private static final By EA_HEADING      = By.xpath("//h3[contains(normalize-space(),'Environment Agency')]");
     private static final By EA_EMPTY_STATE  = By.xpath("//*[contains(normalize-space(),'no Environment Agency') or contains(normalize-space(),'currently no Environment Agency')]");
-
-    // MET section detection
-    private static final By MET_HEADING     = By.xpath("//h2[contains(normalize-space(),'Met Office') or contains(normalize-space(),'MET Office')]");
-    private static final By MET_EMPTY_STATE = By.xpath("//*[contains(normalize-space(),'no Met Office') or contains(normalize-space(),'There are no Met Office')]");
 
     public StateDiscoveryService(WebDriver driver) {
         super(driver);
@@ -74,9 +73,8 @@ public class StateDiscoveryService extends BasePage {
                 GroundwaterStatus status = readStatus();
                 Trend trend              = readTrend();
                 List<EaAlertType> ea     = readEaAlerts();
-                List<MetAlertType> met   = readMetAlerts();
-
-                CommunityState state = new CommunityState(id, status, trend, ea, met);
+                // MET alerts are populated from the API in StateDiscoverySetup — not scraped here
+                CommunityState state = new CommunityState(id, status, trend, ea, new ArrayList<>());
                 discovered.add(state);
                 log("✔ " + state);
 
@@ -93,29 +91,36 @@ public class StateDiscoveryService extends BasePage {
     // ── Cookie banner ─────────────────────────────────────────────────────────
 
     private void dismissCookieBanner() {
+        // Use isBannerDisplayed() — returns false on timeout rather than throwing AssertionError,
+        // so the catch(Exception) guard is effective regardless of browser session state.
         try {
             CookieBannerPage banner = new CookieBannerPage(driver);
-            banner.waitForBanner();
-            banner.rejectCookies();
-            banner.closeMessage();
-            log("✔ Cookie banner dismissed");
+            if (banner.isBannerDisplayed()) {
+                banner.rejectCookies();
+                banner.closeMessage();
+                log("✔ Cookie banner dismissed");
+            } else {
+                log("ℹ Cookie banner not present");
+            }
         } catch (Exception e) {
-            log("ℹ Cookie banner not found or already dismissed");
+            log("ℹ Cookie banner check failed: " + e.getMessage());
         }
     }
 
     // ── Page load guard ───────────────────────────────────────────────────────
 
     /**
-     * Waits up to 15 s for both the status h3 AND the "Our Data Sources" button to
+     * Waits up to 30 s for both the status h3 AND the forecast tab radiogroup to
      * appear, confirming that the API data has returned and React has rendered.
+     * 30 s accommodates Safari's slower rendering while remaining well within
+     * Chrome's typical 3–4 s render time.
      */
     private boolean waitForDataLoaded() {
         try {
-            new WebDriverWait(driver, Duration.ofSeconds(15))
+            new WebDriverWait(driver, Duration.ofSeconds(30))
                     .until(ExpectedConditions.visibilityOfElementLocated(STATUS_H3));
-            new WebDriverWait(driver, Duration.ofSeconds(15))
-                    .until(ExpectedConditions.visibilityOfElementLocated(DATA_SOURCES_BTN));
+            new WebDriverWait(driver, Duration.ofSeconds(30))
+                    .until(ExpectedConditions.visibilityOfElementLocated(FORECAST_TABS));
             return true;
         } catch (TimeoutException e) {
             return false;
@@ -196,30 +201,6 @@ public class StateDiscoveryService extends BasePage {
 
         } catch (Exception e) {
             log("⚠ Could not read EA alerts: " + e.getMessage());
-        }
-        return types;
-    }
-
-    // ── MET alerts ────────────────────────────────────────────────────────────
-
-    private List<MetAlertType> readMetAlerts() {
-        List<MetAlertType> types = new ArrayList<>();
-        try {
-            if (driver.findElements(MET_HEADING).isEmpty()) return types;
-            if (!driver.findElements(MET_EMPTY_STATE).isEmpty()) return types;
-
-            String sectionText = getSectionTextByHeading("Met Office");
-            if (sectionText.isBlank()) {
-                sectionText = getSectionTextByHeading("MET Office");
-            }
-            if (sectionText.isBlank()) return types;
-
-            if (sectionText.contains("Red Warning"))    types.add(MetAlertType.RED_WARNING);
-            if (sectionText.contains("Amber Warning"))  types.add(MetAlertType.AMBER_WARNING);
-            if (sectionText.contains("Yellow Warning")) types.add(MetAlertType.YELLOW_WARNING);
-
-        } catch (Exception e) {
-            log("⚠ Could not read MET alerts: " + e.getMessage());
         }
         return types;
     }

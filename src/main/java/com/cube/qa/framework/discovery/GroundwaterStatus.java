@@ -26,4 +26,17 @@ public enum GroundwaterStatus {
         if (text.contains("All Clear"))     return ALL_CLEAR;
         return UNKNOWN;
     }
+
+    /**
+     * Maps the API's alert_status field (CLEAR / ALERT / WARNING) to this enum.
+     */
+    public static GroundwaterStatus fromApiStatus(String apiStatus) {
+        if (apiStatus == null) return UNKNOWN;
+        switch (apiStatus.toUpperCase()) {
+            case "CLEAR":   return ALL_CLEAR;
+            case "ALERT":   return FLOOD_ALERT;
+            case "WARNING": return FLOOD_WARNING;
+            default:        return UNKNOWN;
+        }
+    }
 }
