@@ -38,12 +38,16 @@ public class CommunityHubTest extends BaseTest {
         // point and throw SkipException from there if setup failed.
         setupError = null;
         try {
-            driver.get(config.getBaseUrl() + "/community/" + DEFAULT_COMMUNITY + "/community-hub");
+            // Navigate to base URL first so the app can establish session state
+            // (community selection cookie/localStorage) before hitting the hub directly.
+            // Without this, some browsers (e.g. Firefox) land on the error page.
+            driver.get(config.getBaseUrl());
             CookieBannerPage banner = new CookieBannerPage(driver);
             if (banner.isBannerDisplayed()) {
                 banner.rejectCookies();
                 banner.closeMessage();
             }
+            driver.get(config.getBaseUrl() + "/community/" + DEFAULT_COMMUNITY + "/community-hub");
             communityHub = new CommunityHubPage(driver);
             communityHub.waitForPageLoad();
         } catch (AssertionError | Exception e) {
@@ -60,6 +64,9 @@ public class CommunityHubTest extends BaseTest {
     }
 
     private void navigateToCommunity(int communityId) {
+        // Navigate via base URL first so Firefox establishes session state before
+        // hitting the community hub directly (prevents "Something went wrong" page).
+        driver.get(config.getBaseUrl());
         driver.get(config.getBaseUrl() + "/community/" + communityId + "/community-hub");
         communityHub = new CommunityHubPage(driver);
         communityHub.waitForPageLoad();

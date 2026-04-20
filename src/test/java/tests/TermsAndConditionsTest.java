@@ -44,6 +44,7 @@ public class TermsAndConditionsTest extends BaseTest {
     @Test(description = "TC15023 - Verify users can navigate back from Terms and Conditions", groups = {"regression"})
     public void TC15023() {
         termsPage.clickBack();
+        termsPage.waitForNavigationAwayFromTerms();
 
         Assert.assertFalse(driver.getCurrentUrl().contains("/terms-and-conditions"),
                 "❌ Still on Terms & Conditions page after clicking Back. URL: " + driver.getCurrentUrl());

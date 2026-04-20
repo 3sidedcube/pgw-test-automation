@@ -8,6 +8,8 @@ import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.chrome.ChromeOptions;
 import org.openqa.selenium.firefox.FirefoxDriver;
 import org.openqa.selenium.firefox.FirefoxOptions;
+import org.openqa.selenium.safari.SafariDriver;
+import org.openqa.selenium.safari.SafariOptions;
 
 public class WebDriverManagerFactory {
 
@@ -41,6 +43,15 @@ public class WebDriverManagerFactory {
                     firefoxOptions.addArguments("--headless");
                 }
                 driver = new FirefoxDriver(firefoxOptions);
+                break;
+
+            case "safari":
+                // SafariDriver is built into macOS — no WebDriverManager setup needed.
+                // Headless is not supported by Safari; the flag is ignored.
+                // Requires: Safari > Develop > Allow Remote Automation (one-time setup).
+                SafariOptions safariOptions = new SafariOptions();
+                safariOptions.setPageLoadStrategy(PageLoadStrategy.EAGER);
+                driver = new SafariDriver(safariOptions);
                 break;
 
             default:

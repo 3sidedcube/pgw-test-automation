@@ -2,7 +2,14 @@ package com.cube.qa.framework.pages;
 
 import com.cube.qa.framework.utils.BasePage;
 import org.openqa.selenium.By;
+import org.openqa.selenium.Keys;
+import org.openqa.selenium.TimeoutException;
 import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.WebElement;
+import org.openqa.selenium.interactions.Actions;
+import org.openqa.selenium.support.ui.WebDriverWait;
+
+import java.time.Duration;
 
 public class FeedbackPage extends BasePage {
 
@@ -48,22 +55,35 @@ public class FeedbackPage extends BasePage {
 
     public void enterName(String name) {
         enterText(nameField, name);
+        waitForVisibility(nameField).sendKeys(Keys.TAB);
     }
 
     public void enterEmail(String email) {
         enterText(emailField, email);
+        waitForVisibility(emailField).sendKeys(Keys.TAB);
     }
 
     public void enterFeedback(String feedback) {
         enterText(feedbackField, feedback);
+        waitForVisibility(feedbackField).sendKeys(Keys.TAB);
     }
 
     public void submit() {
-        click(submitButton);
+        // Use Actions to move to and click the submit button — more reliable in Firefox
+        // than a direct Selenium click, which sometimes doesn't trigger React's handler.
+        WebElement btn = waitToBeClickable(submitButton);
+        new Actions(driver).moveToElement(btn).click().perform();
     }
 
     public void waitForSuccessPage() {
-        waitForVisibility(successHeading);
+        // Use a 60s timeout — form submission + server round-trip is slower in Firefox
+        // than Chrome, and the default 30s is not always sufficient.
+        try {
+            new WebDriverWait(driver, Duration.ofSeconds(60))
+                    .until(d -> d.findElements(successHeading).stream().anyMatch(el -> el.isDisplayed()));
+        } catch (TimeoutException e) {
+            throw new AssertionError("❌ Success heading not visible after feedback submission: " + successHeading, e);
+        }
     }
 
     public boolean isSuccessHeadingDisplayed() {

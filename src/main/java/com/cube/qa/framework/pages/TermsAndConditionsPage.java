@@ -44,4 +44,8 @@ public class TermsAndConditionsPage extends BasePage {
     public void clickBack() {
         click(backButton);
     }
+
+    public boolean waitForNavigationAwayFromTerms() {
+        return waitForUrlToNotContain("/terms-and-conditions");
+    }
 }

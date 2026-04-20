@@ -112,6 +112,24 @@ public class CookieBannerPage extends BasePage {
     }
 
     public void closeMessage() {
+        // Wait for either the accepted or rejected confirmation message to be visible before
+        // attempting to close. Safari renders the confirmation state more slowly than Chrome;
+        // without this wait the close button exists in the DOM but is not yet interactable.
+        waitForEitherVisible(acceptedMessage, rejectedMessage);
         click(closeButton);
+    }
+
+    /**
+     * Waits up to 30 s for at least one of the two locators to be visible.
+     * Used by closeMessage() so it works correctly after both acceptCookies() and rejectCookies().
+     */
+    private void waitForEitherVisible(By locatorA, By locatorB) {
+        try {
+            new org.openqa.selenium.support.ui.WebDriverWait(driver, java.time.Duration.ofSeconds(30))
+                    .until(d -> d.findElements(locatorA).stream().anyMatch(org.openqa.selenium.WebElement::isDisplayed)
+                            || d.findElements(locatorB).stream().anyMatch(org.openqa.selenium.WebElement::isDisplayed));
+        } catch (org.openqa.selenium.TimeoutException ignored) {
+            // Best effort — proceed to click regardless
+        }
     }
 }

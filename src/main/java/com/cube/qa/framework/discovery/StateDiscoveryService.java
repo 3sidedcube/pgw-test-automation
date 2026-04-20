@@ -110,14 +110,16 @@ public class StateDiscoveryService extends BasePage {
     // ── Page load guard ───────────────────────────────────────────────────────
 
     /**
-     * Waits up to 15 s for both the status h3 AND the forecast tab radiogroup to
+     * Waits up to 30 s for both the status h3 AND the forecast tab radiogroup to
      * appear, confirming that the API data has returned and React has rendered.
+     * 30 s accommodates Safari's slower rendering while remaining well within
+     * Chrome's typical 3–4 s render time.
      */
     private boolean waitForDataLoaded() {
         try {
-            new WebDriverWait(driver, Duration.ofSeconds(15))
+            new WebDriverWait(driver, Duration.ofSeconds(30))
                     .until(ExpectedConditions.visibilityOfElementLocated(STATUS_H3));
-            new WebDriverWait(driver, Duration.ofSeconds(15))
+            new WebDriverWait(driver, Duration.ofSeconds(30))
                     .until(ExpectedConditions.visibilityOfElementLocated(FORECAST_TABS));
             return true;
         } catch (TimeoutException e) {

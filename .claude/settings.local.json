@@ -24,7 +24,9 @@
       "mcp__52c7722b-9c72-4185-b0b6-90af7cae222b__listTestCases",
       "mcp__52c7722b-9c72-4185-b0b6-90af7cae222b__listTestCaseFolders",
       "mcp__52c7722b-9c72-4185-b0b6-90af7cae222b__createTestRun",
-      "mcp__52c7722b-9c72-4185-b0b6-90af7cae222b__setTestResult"
+      "mcp__52c7722b-9c72-4185-b0b6-90af7cae222b__setTestResult",
+      "Bash(kill -9 15688 15707 15708)",
+      "Bash(kill -9 19811 19810 19774 19772)"
     ]
   }
 }
